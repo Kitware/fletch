@@ -59,6 +59,14 @@ endif()
 if(SQLite3_ENABLE_FTS)
   add_definitions(-DSQLITE_ENABLE_FTS3=1 -DSQLITE_ENABLE_FTS4=1
                   -DSQLITE_ENABLE_FTS5=1)
+  # FTS5's bm25() ranking function calls log(), which lives in libm on Unix.
+  # A shared library tolerates the undefined symbol and links anyway, so this
+  # only surfaces when the executable is linked:
+  #   sqlite3.c:(.text+...): undefined reference to `log'
+  # Windows has the math functions in the C runtime and has no libm to link.
+  if(UNIX)
+    list(APPEND SQLite3_EXTRA_LIBS m)
+  endif()
 endif()
 if(SQLite3_ENABLE_JSON)
   add_definitions(-DSQLITE_ENABLE_JSON1=1)
@@ -87,14 +95,16 @@ if(WIN32 AND BUILD_SHARED_LIBS)
     PRIVATE "SQLITE_API=__declspec(dllexport)")
 endif()
 
-target_link_libraries( sqlite3 ${CMAKE_DL_LIBS} ${CMAKE_THREAD_LIBS_INIT})
+target_link_libraries( sqlite3 ${CMAKE_DL_LIBS} ${CMAKE_THREAD_LIBS_INIT}
+  ${SQLite3_EXTRA_LIBS})
 set_target_properties( sqlite3 PROPERTIES
   VERSION ${SQLite3_VERSION} SOVERSION ${SQLite3_VERSION}
 )
 list(APPEND SQLite3_TARGETS sqlite3)
 if(SQLite3_ENABLE_EXECUTABLE)
   add_executable(sqlite3_exe ${sqlite_sources} shell.c)
-  target_link_libraries(sqlite3_exe ${CMAKE_DL_LIBS} ${CMAKE_THREAD_LIBS_INIT})
+  target_link_libraries(sqlite3_exe ${CMAKE_DL_LIBS} ${CMAKE_THREAD_LIBS_INIT}
+    ${SQLite3_EXTRA_LIBS})
   list(APPEND SQLite3_TARGETS sqlite3_exe)
 endif()
 
