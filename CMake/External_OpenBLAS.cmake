@@ -35,7 +35,12 @@ else()
     PATCH_COMMAND ${OpenBLAS_PATCH_COMMAND}
     CONFIGURE_COMMAND ""
     BUILD_IN_SOURCE 1
-    BUILD_COMMAND ${OpenBLAS_ENV} ${MAKE_EXECUTABLE}
+    # USE_OPENMP=1: PyTorch (and other consumers) parallelize their CPU ops
+    # with OpenMP and call BLAS from inside those parallel regions. A pthreads
+    # OpenBLAS then starts its own thread pool on every call ("Detect OpenMP
+    # Loop and this application may hang"), oversubscribing the CPU. The
+    # OpenMP build shares the caller's libgomp pool instead.
+    BUILD_COMMAND ${OpenBLAS_ENV} ${MAKE_EXECUTABLE} USE_OPENMP=1
     INSTALL_COMMAND
     ${MAKE_EXECUTABLE} PREFIX=${fletch_BUILD_INSTALL_PREFIX} install
     )
