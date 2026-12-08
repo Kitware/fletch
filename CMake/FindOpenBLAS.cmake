@@ -21,6 +21,7 @@ elseif(NOT OpenBLAS_FOUND)
   include(CommonFindMacros)
 
   SET(OpenBLAS_INCLUDE_PATHS ${OpenBLAS_ROOT}/include
+    ${OpenBLAS_ROOT}/include/openblas
     ${OpenBLAS_ROOT}
     /usr/include
     /usr/include/openblas

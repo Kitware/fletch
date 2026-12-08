@@ -1,8 +1,27 @@
 
 if (WIN32)
 
-  # Build option for windows not yet generated
-  message( FATAL_ERROR "OpenBLAS on windows not yet supported" )
+  # Prebuilt release binaries (see fletch-tarballs.cmake). Headers go under
+  # include/openblas, where they cannot shadow another package's lapack.h,
+  # and the import library is also installed as openblas.lib, the name
+  # FindOpenBLAS (fletch's and PyTorch's) looks for; the DLL keeps the name
+  # the import library refers to.
+  set(_ob_src ${fletch_BUILD_PREFIX}/src/OpenBLAS)
+  set(_ob_dst ${fletch_BUILD_INSTALL_PREFIX})
+  ExternalProject_Add(OpenBLAS
+    URL ${OpenBLAS_url}
+    URL_MD5 ${OpenBLAS_md5}
+    DEPENDS ${OpenBLAS_DEPENDS}
+    ${COMMON_EP_ARGS}
+    CONFIGURE_COMMAND ""
+    BUILD_COMMAND ""
+    INSTALL_COMMAND
+      ${CMAKE_COMMAND} -E make_directory ${_ob_dst}/bin ${_ob_dst}/lib ${_ob_dst}/include/openblas
+    COMMAND ${CMAKE_COMMAND} -E copy ${_ob_src}/bin/libopenblas.dll ${_ob_dst}/bin/
+    COMMAND ${CMAKE_COMMAND} -E copy ${_ob_src}/lib/libopenblas.lib ${_ob_dst}/lib/
+    COMMAND ${CMAKE_COMMAND} -E copy ${_ob_src}/lib/libopenblas.lib ${_ob_dst}/lib/openblas.lib
+    COMMAND ${CMAKE_COMMAND} -E copy_directory ${_ob_src}/include ${_ob_dst}/include/openblas
+    )
 
 else()
 

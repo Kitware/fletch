@@ -248,6 +248,15 @@ if(NOT WIN32)
     message("Unknown OpenBLAS version = ${OpenBLAS_version}")
   endif()
   list(APPEND fletch_external_sources OpenBLAS)
+else()
+  # OpenBLAS's make build needs a Unix toolchain and its MSVC build leaves out
+  # the optimized kernels, so Windows installs the project's own release
+  # binaries: a self-contained libopenblas.dll (BLAS and LAPACK, DYNAMIC_ARCH)
+  # with an MSVC import library.
+  set(OpenBLAS_version 0.3.30)
+  set(OpenBLAS_url "https://github.com/OpenMathLib/OpenBLAS/releases/download/v${OpenBLAS_version}/OpenBLAS-${OpenBLAS_version}-x64.zip")
+  set(OpenBLAS_md5 "35035a89ea55065c867444983707b4f7")
+  list(APPEND fletch_external_sources OpenBLAS)
 endif()
 
 #SuiteSparse
