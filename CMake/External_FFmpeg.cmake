@@ -93,7 +93,7 @@ if(WIN32)
     ${_FFmpeg_cuda}\
     ${_shared_lib_params}\
     --enable-rpath\
-    --disable-programs\
+    --disable-ffplay\
     --disable-asm\
     --disable-postproc\
     --disable-doc")
@@ -119,7 +119,7 @@ else()
     --cc=${CMAKE_C_COMPILER}
     --cxx=${CMAKE_CXX_COMPILER}
     --enable-rpath
-    --disable-programs
+    --disable-ffplay
     --disable-postproc
     --disable-doc
     )
