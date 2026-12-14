@@ -295,7 +295,11 @@ if(fletch_BUILD_WITH_PYTHON OR fletch_ENABLE_CPython)
   if(fletch_ENABLE_CPython)
     set(fletch_PYTHON_LIB_DIR ${fletch_BUILD_INSTALL_PREFIX}/lib/python${CPython_version})
   else()
-    set(fletch_PYTHON_LIB_DIR ${fletch_BUILD_INSTALL_PREFIX}/lib/python${PYTHON_VERSION})
+    # Major.minor only, as python names the directory: PYTHON_VERSION can hold
+    # the full version (3.10.19) by this point, which put packages such as cv2
+    # where python never looks.
+    set(fletch_PYTHON_LIB_DIR
+      ${fletch_BUILD_INSTALL_PREFIX}/lib/python${PYTHON_VERSION_MAJOR}.${PYTHON_VERSION_MINOR})
   endif()
   set(fletch_PYTHON_PACKAGES_DIR ${fletch_PYTHON_LIB_DIR}/site-packages)
 
